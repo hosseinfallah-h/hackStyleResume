@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hacker Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background-color: #000;
+            color: #00ff41;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Matrix rain effect */
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.15;
+        }
+
+        /* Loading screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .terminal {
+            width: 80%;
+            max-width: 600px;
+            height: 300px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid #00ff41;
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .terminal-header {
+            background: #111;
+            padding: 5px 10px;
+            border-bottom: 1px solid #00ff41;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .terminal-body {
+            padding: 10px;
+            height: calc(100% - 30px);
+            overflow-y: auto;
+        }
+
+        .terminal-line {
+            margin-bottom: 5px;
+            line-height: 1.4;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 15px;
+            background: #00ff41;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0;
+            }
+        }
+
+        /* Section animations */
+        .section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease-out;
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Card hover effect */
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 255, 65, 0.3);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #00ff41;
+            border-radius: 4px;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .terminal {
+                width: 90%;
+                height: 250px;
+            }
+        }
+
+        /* Navbar specific styles */
+        header {
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+
+        #mobileMenu {
+            transition: all 0.3s ease;
+        }
+
+        /* Theme styles */
+        .light-theme {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+
+        .light-theme .text-green-400,
+        .light-theme .text-green-300 {
+            color: #2d3748;
+        }
+
+        .light-theme .bg-black {
+            background-color: #ffffff;
+        }
+
+        .light-theme .border-green-400 {
+            border-color: #4a5568;
+        }
+
+        .light-theme .bg-green-900 {
+            background-color: #e2e8f0;
+        }
+
+        .light-theme .text-green-500 {
+            color: #4a5568;
+        }
+
+        .light-theme #matrix {
+            opacity: 0.05;
+        }
+
+        /* Mobile menu animation */
+        .mobile-menu-enter {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        .mobile-menu-enter-active {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.3s ease;
+        }
+
+        .mobile-menu-exit {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .mobile-menu-exit-active {
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="terminal">
+            <div class="terminal-header">
+                <span class="text-green-400">root@hacker:~</span>
+                <div class="flex space-x-2">
+                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                </div>
+            </div>
+            <div class="terminal-body text-green-400" id="terminalContent">
+                <!-- Terminal content will be added by JavaScript -->
+            </div>
+        </div>
+        <div class="mt-4 text-green-400 text-sm">Initializing system...</div>
+    </div>
+
+    <!-- Matrix Rain Background -->
+    <canvas class="matrix-bg" id="matrix"></canvas>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8" id="mainContent" style="display: none;">
+        <!-- Header -->
+        <!-- Navbar -->
+        <header class="fixed top-0 left-0 right-0 bg-black bg-opacity-90 z-50 shadow-lg">
+            <div class="container mx-auto px-4">
+                <div class="flex justify-between items-center py-4">
+                    <!-- Logo -->
+                    <div data-text="0xDEADBEEF">
+                        <h1 class="text-2xl font-bold">0xDEADBEEF</h1>
+                    </div>
+
+                    <!-- Desktop Nav -->
+                    <nav class="hidden md:block">
+                        <ul class="flex space-x-6">
+                            <li><a href="#about" class="hover:text-green-300 transition duration-300">[About]</a></li>
+                            <li><a href="#skills" class="hover:text-green-300 transition duration-300">[Skills]</a></li>
+                            <li><a href="#projects" class="hover:text-green-300 transition duration-300">[Projects]</a>
+                            </li>
+                            <li><a href="#contact" class="hover:text-green-300 transition duration-300">[Contact]</a>
+                            </li>
+                        </ul>
+                    </nav>
+
+                    <!-- Mobile Menu Button -->
+                    <button id="mobileMenuButton" class="md:hidden text-green-400 focus:outline-none">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+
+                <!-- Mobile Menu -->
+                <div id="mobileMenu" class="md:hidden hidden pb-4">
+                    <ul class="space-y-3">
+                        <li><a href="#about" class="block hover:text-green-300 transition duration-300 py-2">[About]</a>
+                        </li>
+                        <li><a href="#skills"
+                                class="block hover:text-green-300 transition duration-300 py-2">[Skills]</a></li>
+                        <li><a href="#projects"
+                                class="block hover:text-green-300 transition duration-300 py-2">[Projects]</a></li>
+                        <li><a href="#contact"
+                                class="block hover:text-green-300 transition duration-300 py-2">[Contact]</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="mb-16 section" id="about" style="margin-top: 50px;">
+            <div
+                class="bg-black bg-opacity-70 border border-green-400 rounded-lg p-6 shadow-lg card-hover transition duration-500">
+                <div class="flex flex-col md:flex-row items-center">
+                    <div class="w-full md:w-1/3 mb-6 md:mb-0 flex justify-center">
+                        <div class="relative">
+                            <div class="w-40 h-40 rounded-full border-2 border-green-400 overflow-hidden">
+                                <img src="https://via.placeholder.com/200" alt="Hacker Avatar"
+                                    class="w-full h-full object-cover">
+                            </div>
+                            <div
+                                class="absolute -bottom-2 -right-2 bg-green-900 text-green-300 px-2 py-1 rounded text-xs">
+                                root@access:granted
+                            </div>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-2/3 md:pl-8">
+                        <div class="mb-4" data-text="> whoami">
+                            <h2 class="text-3xl font-bold mb-2">> whoami</h2>
+                        </div>
+                        <p class="mb-4 text-green-300">
+                            I'm a cybersecurity specialist and full-stack developer with a passion for ethical hacking
+                            and secure system design.
+                            My expertise spans penetration testing, vulnerability assessment, and building robust
+                            applications.
+                        </p>
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                            <div>
+                                <span class="text-green-500">> name:</span> John Smith
+                            </div>
+                            <div>
+                                <span class="text-green-500">> location:</span> Dark Web
+                            </div>
+                            <div>
+                                <span class="text-green-500">> experience:</span> 7+ years
+                            </div>
+                            <div>
+                                <span class="text-green-500">> status:</span> <span class="text-green-400">Active</span>
+                            </div>
+                        </div>
+                        <div class="mt-6 flex space-x-4">
+                            <a href="#"
+                                class="bg-green-900 hover:bg-green-800 text-green-300 px-4 py-2 rounded border border-green-700 transition duration-300">
+                                Download CV
+                            </a>
+                            <a href="#contact"
+                                class="bg-transparent hover:bg-green-900 text-green-300 px-4 py-2 rounded border border-green-700 transition duration-300">
+                                Contact Me
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Skills Section -->
+        <section class="mb-16 section" id="skills">
+            <div class="mb-8" data-text="> skills --list">
+                <h2 class="text-3xl font-bold border-b border-green-400 pb-2">> skills --list</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Skill Card 1 -->
+                <div
+                    class="bg-black bg-opacity-70 border border-green-400 rounded-lg p-6 card-hover transition duration-500">
+                    <div class="text-green-500 text-4xl mb-4">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Cybersecurity</h3>
+                    <ul class="text-green-300 space-y-2">
+                        <li class="flex items-center">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Penetration Testing
+                        </li>
+                        <li class="flex items-center">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Vulnerability Assessment
+                        </li>
+                        <li class="flex items-center">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Network Security
+                        </li>
+                        <li class="flex items-center">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Ethical Hacking
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Skill Card 2 -->
+                <div
+                    class="bg-black bg-opacity-70 border border-green-400 rounded-lg p-6 card-hover transition duration-500">
+                    <div class="text-green-500 text-4xl mb-4">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Development</h3>
+                    <ul class="text-green-300 space-y-2">
+                        <li class="flex items-center">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Python / Django
+                        </li>
+                        <li class="flex items-center">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            JavaScript / Node.js
+                        </li>
+                        <li class="flex items-center">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            React / Next.js
+                        </li>
+                        <li class="flex items-center">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Database Design
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Skill Card 3 -->
+                <div
+                    class="bg-black bg-opacity-70 border border-green-400 rounded-lg p-6 card-hover transition duration-500">
+                    <div class="text-green-500 text-4xl mb-4">
+                        <i class="fas fa-terminal"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Other Skills</h3>
+                    <ul class="text-green-300 space-y-2">
+                        <li class="flex items-center">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Linux Administration
+                        </li>
+                        <li class="flex items-center">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Cloud Security (AWS/Azure)
+                        </li>
+                        <li class="flex items-center">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Cryptography
+                        </li>
+                        <li class="flex items-center">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Forensic Analysis
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section class="mb-16 section" id="projects">
+            <div class="mb-8" data-text="> projects --show-all">
+                <h2 class="text-3xl font-bold border-b border-green-400 pb-2">> projects --show-all</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Project 1 -->
+                <div
+                    class="bg-black bg-opacity-70 border border-green-400 rounded-lg overflow-hidden card-hover transition duration-500">
+                    <div class="relative">
+                        <img src="https://via.placeholder.com/600x300" alt="Project 1" class="w-full h-48 object-cover">
+                        <div class="absolute top-2 right-2 bg-green-900 text-green-300 px-2 py-1 rounded text-xs">
+                            TOP SECRET
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">SecureBank Pentest</h3>
+                        <p class="text-green-300 mb-4">
+                            Comprehensive penetration testing for a major banking application, identifying 23 critical
+                            vulnerabilities.
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="bg-green-900 text-green-300 px-2 py-1 rounded text-xs">Penetration
+                                Testing</span>
+                            <span class="bg-green-900 text-green-300 px-2 py-1 rounded text-xs">OWASP Top 10</span>
+                            <span class="bg-green-900 text-green-300 px-2 py-1 rounded text-xs">Web Security</span>
+                        </div>
+                        <a href="#" class="text-green-400 hover:text-green-300 text-sm flex items-center">
+                            <span>View Report</span>
+                            <i class="fas fa-external-link-alt ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div
+                    class="bg-black bg-opacity-70 border border-green-400 rounded-lg overflow-hidden card-hover transition duration-500">
+                    <div class="relative">
+                        <img src="https://via.placeholder.com/600x300" alt="Project 2" class="w-full h-48 object-cover">
+                        <div class="absolute top-2 right-2 bg-green-900 text-green-300 px-2 py-1 rounded text-xs">
+                            CLASSIFIED
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">DarkNet Scanner</h3>
+                        <p class="text-green-300 mb-4">
+                            Custom tool for scanning and analyzing dark web marketplaces for compromised credentials.
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="bg-green-900 text-green-300 px-2 py-1 rounded text-xs">Python</span>
+                            <span class="bg-green-900 text-green-300 px-2 py-1 rounded text-xs">Tor Network</span>
+                            <span class="bg-green-900 text-green-300 px-2 py-1 rounded text-xs">Data Analysis</span>
+                        </div>
+                        <a href="#" class="text-green-400 hover:text-green-300 text-sm flex items-center">
+                            <span>View Details</span>
+                            <i class="fas fa-external-link-alt ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div
+                    class="bg-black bg-opacity-70 border border-green-400 rounded-lg overflow-hidden card-hover transition duration-500">
+                    <div class="relative">
+                        <img src="https://via.placeholder.com/600x300" alt="Project 3" class="w-full h-48 object-cover">
+                        <div class="absolute top-2 right-2 bg-green-900 text-green-300 px-2 py-1 rounded text-xs">
+                            RESTRICTED
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">Zero-Day Exploit Framework</h3>
+                        <p class="text-green-300 mb-4">
+                            Research and development of a framework for testing and validating zero-day vulnerabilities.
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="bg-green-900 text-green-300 px-2 py-1 rounded text-xs">C++</span>
+                            <span class="bg-green-900 text-green-300 px-2 py-1 rounded text-xs">Reverse
+                                Engineering</span>
+                            <span class="bg-green-900 text-green-300 px-2 py-1 rounded text-xs">Exploit
+                                Development</span>
+                        </div>
+                        <a href="#" class="text-green-400 hover:text-green-300 text-sm flex items-center">
+                            <span>View Research</span>
+                            <i class="fas fa-external-link-alt ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Project 4 -->
+                <div
+                    class="bg-black bg-opacity-70 border border-green-400 rounded-lg overflow-hidden card-hover transition duration-500">
+                    <div class="relative">
+                        <img src="https://via.placeholder.com/600x300" alt="Project 4" class="w-full h-48 object-cover">
+                        <div class="absolute top-2 right-2 bg-green-900 text-green-300 px-2 py-1 rounded text-xs">
+                            CONFIDENTIAL
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">Secure Messaging App</h3>
+                        <p class="text-green-300 mb-4">
+                            End-to-end encrypted messaging application with self-destructing messages and perfect
+                            forward secrecy.
+                        </p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="bg-green-900 text-green-300 px-2 py-1 rounded text-xs">React Native</span>
+                            <span class="bg-green-900 text-green-300 px-2 py-1 rounded text-xs">Node.js</span>
+                            <span class="bg-green-900 text-green-300 px-2 py-1 rounded text-xs">Cryptography</span>
+                        </div>
+                        <a href="#" class="text-green-400 hover:text-green-300 text-sm flex items-center">
+                            <span>View Demo</span>
+                            <i class="fas fa-external-link-alt ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section class="mb-16 section" id="contact">
+            <div class="mb-8" data-text="> contact --init">
+                <h2 class="text-3xl font-bold border-b border-green-400 pb-2">> contact --init</h2>
+            </div>
+
+            <div
+                class="bg-black bg-opacity-70 border border-green-400 rounded-lg p-6 card-hover transition duration-500">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-xl font-bold mb-4">Direct Message</h3>
+                        <form>
+                            <div class="mb-4">
+                                <label class="block text-green-300 mb-2">Name</label>
+                                <input type="text"
+                                    class="w-full bg-black border border-green-700 rounded px-4 py-2 text-green-300 focus:outline-none focus:border-green-400">
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-green-300 mb-2">Email</label>
+                                <input type="email"
+                                    class="w-full bg-black border border-green-700 rounded px-4 py-2 text-green-300 focus:outline-none focus:border-green-400">
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-green-300 mb-2">Message</label>
+                                <textarea
+                                    class="w-full bg-black border border-green-700 rounded px-4 py-2 text-green-300 focus:outline-none focus:border-green-400"
+                                    rows="4"></textarea>
+                            </div>
+                            <button type="submit"
+                                class="bg-green-900 hover:bg-green-800 text-green-300 px-6 py-2 rounded border border-green-700 transition duration-300">
+                                Send Message
+                            </button>
+                        </form>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold mb-4">Other Methods</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center">
+                                <div class="text-green-500 mr-4 text-2xl">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div>
+                                    <div class="text-green-300">Email</div>
+                                    <div class="text-green-400">contact@0xdeadbeef.com</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="text-green-500 mr-4 text-2xl">
+                                    <i class="fas fa-key"></i>
+                                </div>
+                                <div>
+                                    <div class="text-green-300">PGP Key</div>
+                                    <div class="text-green-400">0xABCDEF1234567890</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="text-green-500 mr-4 text-2xl">
+                                    <i class="fab fa-github"></i>
+                                </div>
+                                <div>
+                                    <div class="text-green-300">GitHub</div>
+                                    <div class="text-green-400">github.com/0xdeadbeef</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="text-green-500 mr-4 text-2xl">
+                                    <i class="fab fa-linkedin"></i>
+                                </div>
+                                <div>
+                                    <div class="text-green-300">LinkedIn</div>
+                                    <div class="text-green-400">linkedin.com/in/0xdeadbeef</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-8">
+                            <h4 class="text-lg font-bold mb-2">Security Protocol</h4>
+                            <p class="text-green-300 text-sm">
+                                All communications are encrypted end-to-end. For maximum security,
+                                use PGP encryption for sensitive information.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="border-t border-green-400 pt-8 pb-4 text-center section">
+            <div class="mb-4" data-text="0xDEADBEEF @ 2023">
+                <div>0xDEADBEEF @ 2023</div>
+            </div>
+            <div class="text-green-400 text-sm">
+                This system is protected by cybersecurity measures. Unauthorized access is prohibited.
+            </div>
+            <div class="mt-4 flex justify-center space-x-4">
+                <a href="#" class="text-green-400 hover:text-green-300"><i class="fab fa-github"></i></a>
+                <a href="#" class="text-green-400 hover:text-green-300"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="text-green-400 hover:text-green-300"><i class="fab fa-linkedin"></i></a>
+                <a href="#" class="text-green-400 hover:text-green-300"><i class="fab fa-hacker-news"></i></a>
+            </div>
+        </footer>
+    </div>
+    <button id="themeToggle"
+        class="fixed bottom-6 right-6 w-12 h-12 rounded-full bg-green-900 text-green-300 shadow-lg flex items-center justify-center z-40 hover:bg-green-800 transition duration-300">
+        <i class="fas fa-moon text-xl" id="themeIcon"></i>
+    </button>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // ======================
+            // Constants and Elements
+            // ======================
+            const elements = {
+                canvas: document.getElementById('matrix'),
+                terminalContent: document.getElementById('terminalContent'),
+                loadingScreen: document.getElementById('loadingScreen'),
+                mainContent: document.getElementById('mainContent'),
+                mobileMenuButton: document.getElementById('mobileMenuButton'),
+                mobileMenu: document.getElementById('mobileMenu'),
+                themeToggle: document.getElementById('themeToggle'),
+                themeIcon: document.getElementById('themeIcon'),
+                body: document.body
+            };
+
+            // ================
+            // Matrix Rain Effect
+            // ================
+            const initMatrixRain = () => {
+                const { canvas } = elements;
+                const ctx = canvas.getContext('2d');
+
+                // Set canvas dimensions
+                const resizeCanvas = () => {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                };
+                resizeCanvas();
+
+                // Character sets
+                const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン';
+                const chars = katakana + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~';
+
+                const fontSize = 18;
+                const columns = Math.floor(canvas.width / fontSize);
+                const drops = Array(columns).fill(1);
+
+                const draw = () => {
+                    // Fading effect
+                    ctx.fillStyle = elements.body.classList.contains('light-theme')
+                        ? 'rgba(240, 240, 240, 0.05)'
+                        : 'rgba(0, 0, 0, 0.05)';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    // Set font and color
+                    ctx.font = `${fontSize}px monospace`;
+                    ctx.fillStyle = elements.body.classList.contains('light-theme') ? '#334155' : '#00ff66';
+
+                    // Draw characters
+                    drops.forEach((y, i) => {
+                        const text = chars.charAt(Math.floor(Math.random() * chars.length));
+                        ctx.fillText(text, i * fontSize, y * fontSize);
+
+                        // Reset drop when it reaches bottom
+                        if (y * fontSize > canvas.height && Math.random() > 0.975) {
+                            drops[i] = 0;
+                        }
+                        drops[i]++;
+                    });
+                };
+
+                const interval = setInterval(draw, 33);
+                window.addEventListener('resize', resizeCanvas);
+
+                return () => {
+                    clearInterval(interval);
+                    window.removeEventListener('resize', resizeCanvas);
+                };
+            };
+
+            // =====================
+            // Terminal Simulation
+            // =====================
+            const simulateTerminal = () => {
+                const { terminalContent, loadingScreen, mainContent } = elements;
+
+                const terminalLines = [
+                    { text: "Initializing system...", delay: 50 },
+                    { text: "Checking system integrity...", delay: 100 },
+                    { text: "Loading security protocols...", delay: 150 },
+                    { text: "Establishing secure connection...", delay: 200 },
+                    { text: "Decrypting user profile...", delay: 250 },
+                    { text: "Verifying credentials...", delay: 300 },
+                    { text: "Access granted. Welcome back, 0xDEADBEEF.", delay: 350, isCommand: true },
+                    { text: "> Starting portfolio interface...", delay: 400 },
+                    { text: "> Loading animations...", delay: 450 },
+                    { text: "> Initializing glitch effects...", delay: 500 },
+                    { text: "> System ready.", delay: 550 }
+                ];
+
+                let currentDelay = 0;
+
+                terminalLines.forEach((line, index) => {
+                    setTimeout(() => {
+                        const lineElement = document.createElement('div');
+                        lineElement.className = 'terminal-line';
+
+                        if (line.isCommand) {
+                            lineElement.innerHTML = `<span class="text-green-500">root@hacker:~$</span> ${line.text}`;
+                        } else {
+                            lineElement.textContent = line.text;
+                        }
+
+                        terminalContent.appendChild(lineElement);
+                        terminalContent.scrollTop = terminalContent.scrollHeight;
+
+                        if (index === terminalLines.length - 1) {
+                            setTimeout(() => {
+                                loadingScreen.style.opacity = '0';
+                                setTimeout(() => {
+                                    loadingScreen.style.display = 'none';
+                                    mainContent.style.display = 'block';
+                                    initScrollAnimations();
+                                }, 500);
+                            }, 1000);
+                        }
+                    }, currentDelay);
+
+                    currentDelay += line.delay;
+                });
+            };
+
+            // =====================
+            // Scroll Animations
+            // =====================
+            const initScrollAnimations = () => {
+                const sections = document.querySelectorAll('.section');
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                        }
+                    });
+                }, { threshold: 0.1 });
+
+                sections.forEach(section => observer.observe(section));
+            };
+
+            // =====================
+            // Mobile Menu
+            // =====================
+            const initMobileMenu = () => {
+                const { mobileMenuButton, mobileMenu } = elements;
+
+                const toggleMenu = () => {
+                    const isHidden = mobileMenu.classList.contains('hidden');
+                    mobileMenu.classList.toggle('hidden', !isHidden);
+                    mobileMenu.classList.toggle('block', isHidden);
+                    mobileMenuButton.innerHTML = isHidden
+                        ? '<i class="fas fa-times text-2xl"></i>'
+                        : '<i class="fas fa-bars text-2xl"></i>';
+                };
+
+                mobileMenuButton.addEventListener('click', toggleMenu);
+
+                // Close menu when clicking links
+                document.querySelectorAll('#mobileMenu a').forEach(link => {
+                    link.addEventListener('click', () => {
+                        mobileMenu.classList.add('hidden');
+                        mobileMenu.classList.remove('block');
+                        mobileMenuButton.innerHTML = '<i class="fas fa-bars text-2xl"></i>';
+                    });
+                });
+            };
+
+            // =====================
+            // Theme Toggle
+            // =====================
+            const initThemeToggle = () => {
+                const { themeToggle, themeIcon, body } = elements;
+
+                const setTheme = (theme) => {
+                    if (theme === 'light') {
+                        body.classList.add('light-theme');
+                        themeIcon.classList.replace('fa-moon', 'fa-sun');
+                    } else {
+                        // Dark theme is default
+                        body.classList.remove('light-theme');
+                        themeIcon.classList.replace('fa-sun', 'fa-moon');
+                    }
+                    localStorage.setItem('theme', theme);
+                };
+
+                // Initialize with dark theme by default (ignore system preference)
+                const savedTheme = localStorage.getItem('theme') || 'dark';
+                setTheme(savedTheme);
+
+                // Toggle theme
+                themeToggle.addEventListener('click', () => {
+                    const currentTheme = body.classList.contains('light-theme') ? 'light' : 'dark';
+                    setTheme(currentTheme === 'dark' ? 'light' : 'dark');
+                });
+            };
+
+            // =====================
+            // Smooth Scrolling
+            // =====================
+            const initSmoothScrolling = () => {
+                document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                    anchor.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const targetId = anchor.getAttribute('href');
+                        const targetElement = document.querySelector(targetId);
+
+                        if (targetElement) {
+                            window.scrollTo({
+                                top: targetElement.offsetTop - 80,
+                                behavior: 'smooth'
+                            });
+                        }
+                    });
+                });
+            };
+
+            // =====================
+            // Initialize Everything
+            // =====================
+            initMatrixRain();
+            simulateTerminal();
+            initMobileMenu();
+            initThemeToggle();
+            initSmoothScrolling();
+        });
+    </script>
+</body>
+
+</html>
